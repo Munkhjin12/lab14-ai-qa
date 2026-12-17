@@ -1,0 +1,8 @@
+$ python3 --version
+Python 3.12.16
+$ pytest --version
+pytest 8.4.2
+$ node -v
+v25.9.0
+$ npx playwright --version
+Version 1.62.1
