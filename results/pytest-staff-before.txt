@@ -1,0 +1,141 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /Users/munkhjin/Documents/Codex/2026-12-17/f/work/py312/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/munkhjin/Documents/Codex/2026-12-17/f/outputs/lab14-ai-qa
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1
+collecting ... collected 39 items
+
+test_check_staff.py::test_u1_exact_duplicate_is_found PASSED             [  2%]
+test_check_staff.py::test_u1_clean_rows_have_no_duplicates PASSED        [  5%]
+test_check_staff.py::test_u2_same_id_different_person_is_found PASSED    [  7%]
+test_check_staff.py::test_u2_exact_duplicate_is_only_u1_not_u2 PASSED    [ 10%]
+test_check_staff.py::test_u2_different_ids_same_name_is_clean PASSED     [ 12%]
+test_check_staff.py::test_c1_empty_required_email_is_found PASSED        [ 15%]
+test_check_staff.py::test_c2_placeholders_in_optional_fields_are_found PASSED [ 17%]
+test_check_staff.py::test_completeness_clean_row_and_empty_optional_are_not_flagged PASSED [ 20%]
+test_check_staff.py::test_is_placeholder_does_not_flag_real_values PASSED [ 23%]
+test_check_staff.py::test_validity_bad_email_formats_are_found PASSED    [ 25%]
+test_check_staff.py::test_validity_multiple_emails_in_cell_is_found PASSED [ 28%]
+test_check_staff.py::test_validity_dates_are_found PASSED                [ 30%]
+test_check_staff.py::test_validity_phone_room_id_are_found PASSED        [ 33%]
+test_check_staff.py::test_validity_clean_values_and_boundaries_pass PASSED [ 35%]
+test_check_staff.py::test_validity_skips_placeholders_no_double_count PASSED [ 38%]
+test_check_staff.py::test_cs1_latin_lookalike_letters_in_name_are_found PASSED [ 41%]
+test_check_staff.py::test_cs2_extra_spaces_in_name_are_found PASSED      [ 43%]
+test_check_staff.py::test_cs3_education_variants_are_found PASSED        [ 46%]
+test_check_staff.py::test_consistency_clean_rows_including_hyphen_name_pass PASSED [ 48%]
+test_check_staff.py::test_cs4_unknown_job_title_is_found PASSED          [ 51%]
+test_check_staff.py::test_a2_unit_name_mismatch_is_found PASSED          [ 53%]
+test_check_staff.py::test_a1_unknown_unit_id_is_found PASSED             [ 56%]
+test_check_staff.py::test_accuracy_matching_reference_is_clean PASSED    [ 58%]
+test_check_staff.py::test_t1_stale_record_is_found PASSED                [ 61%]
+test_check_staff.py::test_t1_boundary_2024_09_01_is_not_stale PASSED     [ 64%]
+test_check_staff.py::test_t1_bad_date_is_validity_not_timeliness PASSED  [ 66%]
+test_check_staff.py::test_k_anonymity_unique_combo_is_found PASSED       [ 69%]
+test_check_staff.py::test_k_anonymity_all_shared_combos_is_empty PASSED  [ 71%]
+test_check_staff.py::test_name_spaces_are_consistency_only FAILED        [ 74%]
+test_check_staff.py::test_homoglyphs_are_not_double_counted PASSED       [ 76%]
+test_check_staff.py::test_numbers_in_names_break_format PASSED           [ 79%]
+test_check_staff.py::test_case_and_spacing_of_placeholder FAILED         [ 82%]
+test_check_staff.py::test_one_address_with_spaces_is_not_a_list_of_addresses FAILED [ 84%]
+test_check_staff.py::test_exact_duplicate_of_a_conflict_only_gets_u1 FAILED [ 87%]
+test_check_staff.py::test_missing_id_cannot_establish_an_id_conflict FAILED [ 89%]
+test_check_staff.py::test_dates_require_calendar_validity_and_leading_zero PASSED [ 92%]
+test_check_staff.py::test_room_allows_only_a_lowercase_cyrillic_suffix PASSED [ 94%]
+test_check_staff.py::test_no_extra_rules_on_degree_email_or_chronology PASSED [ 97%]
+test_check_staff.py::test_k_anonymity_accepts_alternative_fields_and_preserves_line_numbers PASSED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_name_spaces_are_consistency_only _____________________
+
+    def test_name_spaces_are_consistency_only():
+        data = rows_of(row(firstname="Ба т"), row(lastname="Бат  Болд"), row(firstname="Бат\tБолд"))
+>       assert codes(check_consistency(data)) == ["CS2"] * 3
+E       AssertionError: assert ['CS2'] == ['CS2', 'CS2', 'CS2']
+E         
+E         Right contains 2 more items, first extra item: 'CS2'
+E         
+E         Full diff:
+E           [
+E               'CS2',
+E         -     'CS2',
+E         -     'CS2',
+E           ]
+
+test_check_staff.py:188: AssertionError
+_____________________ test_case_and_spacing_of_placeholder _____________________
+
+    def test_case_and_spacing_of_placeholder():
+        data = rows_of(row(room="  МЭДЭЭЛЭЛ  БАЙХГVЙ "), row(unit_name="мэдээлэл байхгvй"))
+>       assert codes(check_completeness(data)) == ["C2", "C1"]
+E       AssertionError: assert ['C1'] == ['C2', 'C1']
+E         
+E         At index 0 diff: 'C1' != 'C2'
+E         Right contains one more item: 'C1'
+E         
+E         Full diff:
+E           [
+E         -     'C2',
+E               'C1',
+E           ]
+
+test_check_staff.py:206: AssertionError
+___________ test_one_address_with_spaces_is_not_a_list_of_addresses ____________
+
+    def test_one_address_with_spaces_is_not_a_list_of_addresses():
+        data = rows_of(row(email="a b@example.org"), row(email="u@example.org;"))
+>       assert codes(check_validity(data)) == ["V4", "V4"]
+E       AssertionError: assert ['V3', 'V4'] == ['V4', 'V4']
+E         
+E         At index 0 diff: 'V3' != 'V4'
+E         
+E         Full diff:
+E           [
+E         -     'V4',
+E         ?       ^...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+test_check_staff.py:213: AssertionError
+_______________ test_exact_duplicate_of_a_conflict_only_gets_u1 ________________
+
+    def test_exact_duplicate_of_a_conflict_only_gets_u1():
+        data = rows_of(row(), row(firstname="Сараа"), row(firstname="Сараа"))
+>       assert [(n, why.split()[0]) for n, why in check_uniqueness(data)] == [(3, "U2"), (4, "U1")]
+E       AssertionError: assert [(3, 'U2'), (...'), (4, 'U2')] == [(3, 'U2'), (4, 'U1')]
+E         
+E         Left contains one more item: (4, 'U2')
+E         
+E         Full diff:
+E           [
+E               (
+E                   3,...
+E         
+E         ...Full output truncated (11 lines hidden), use '-vv' to show
+
+test_check_staff.py:218: AssertionError
+_______________ test_missing_id_cannot_establish_an_id_conflict ________________
+
+    def test_missing_id_cannot_establish_an_id_conflict():
+        data = rows_of(row(staff_id=""), row(staff_id="", firstname="Сараа"))
+>       assert check_uniqueness(data) == []
+E       AssertionError: assert [(3, 'U2  өөр...р олгогдсон')] == []
+E         
+E         Left contains one more item: (3, 'U2  өөр хүнд давхар олгогдсон')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     (...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+test_check_staff.py:223: AssertionError
+=========================== short test summary info ============================
+FAILED test_check_staff.py::test_name_spaces_are_consistency_only - Assertion...
+FAILED test_check_staff.py::test_case_and_spacing_of_placeholder - AssertionE...
+FAILED test_check_staff.py::test_one_address_with_spaces_is_not_a_list_of_addresses
+FAILED test_check_staff.py::test_exact_duplicate_of_a_conflict_only_gets_u1
+FAILED test_check_staff.py::test_missing_id_cannot_establish_an_id_conflict
+========================= 5 failed, 34 passed in 0.05s =========================
