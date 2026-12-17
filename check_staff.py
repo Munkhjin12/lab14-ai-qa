@@ -15,6 +15,7 @@
 import csv
 import re
 import sys
+import unicodedata
 from collections import Counter
 from datetime import date
 
@@ -37,27 +38,34 @@ JOB_TITLES = {"Профессор", "Дэд профессор", "Ахлах б�
 EDUCATION = {"Бакалавр", "Магистр", "Доктор"}
 STALE_BEFORE = date(2024, 9, 1)          # толь: "< 2024-09-01" бол хуучирсан
 
-# Нүдэнд кирилл мэт харагддаг латин үсэг -> кирилл (орлуулагч утгыг таних үед)
-HOMOGLYPHS = str.maketrans("aceopxyvkmthbABCEHKMOPTXY",
-                           "асеорхуүкмтнвАВСЕНКМОРТХУ")
+# Орлуулагч текстийг танихдаа л төстэй латин үсгийг солино.
+HOMOGLYPHS = str.maketrans({"v": "ү", "x": "х", "a": "а", "e": "е", "o": "о"})
 PLACEHOLDERS = {"", "-", "0", "мэдээлэл байхгүй"}
 
-CYR_NAME = re.compile(r"[А-ЯЁӨҮа-яёөү]+(?:-[А-ЯЁӨҮа-яёөү]+)*")
-LATIN = re.compile(r"[A-Za-z]")
-EMAIL = re.compile(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)*\.[A-Za-z]{2,}")
-EMAIL_SEP = re.compile(r"[;,\s]")
-ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+EMAIL = re.compile(r"[^@,;\s.]+(?:\.[^@,;\s.]+)*@[^@,;\s.]+(?:\.[^@,;\s.]+)+")
+EMAIL_SEP = re.compile(r"[;,\s]+")
+ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
+def in_script(char, script):
+    return char.isalpha() and script in unicodedata.name(char, "")
+
+
+def valid_room(value):
+    if not re.fullmatch(r"[0-9]{3}.?", value):
+        return False
+    return len(value) == 3 or (value[3].islower() and in_script(value[3], "CYRILLIC"))
 
 
 def is_placeholder(value):
-    """Хоосон, зөвхөн зай, '-', '0', 'мэдээлэл байхгүй' (латин v/y-тэй бичлэг ч)."""
-    v = " ".join(value.split()).translate(HOMOGLYPHS).lower()
-    return v in PLACEHOLDERS
+    """Хоосон утга, дан зай болон толинд заасан орлуулагчид."""
+    clean = " ".join((value or "").split()).casefold().translate(HOMOGLYPHS)
+    return clean in PLACEHOLDERS
 
 
 def parse_date(value):
     """'YYYY-MM-DD' бөгөөд бодит огноо бол date, үгүй бол None."""
-    if not ISO_DATE.fullmatch(value):
+    if not value or not ISO_DATE.fullmatch(value):
         return None
     try:
         return date.fromisoformat(value)
@@ -76,17 +84,20 @@ def check_uniqueness(rows):
     U2: нэг staff_id өөр овог/нэртэй хүнд олгогдсон (доод мөр)."""
     found = []
     seen = set()
-    owner = {}                       # staff_id -> (lastname, firstname) анх гарсан
+    owner = {}
     for n, r in rows:
-        key = tuple(r.values())
+        key = tuple(sorted(r.items()))
         if key in seen:
             found.append((n, "U1 яг ижил мөр"))
+            continue
         seen.add(key)
+        if not all(present(r, f) for f in ("staff_id", "lastname", "firstname")):
+            continue
         sid = r["staff_id"]
         person = (r["lastname"].strip(), r["firstname"].strip())
-        if sid in owner and owner[sid] != person:
-            found.append((n, f"U2 {sid} өөр хүнд давхар олгогдсон"))
-        owner.setdefault(sid, person)
+        first_line, first_owner = owner.setdefault(sid, (n, person))
+        if first_owner != person:
+            found.append((n, f"U2 {sid} өөр хүнд давхар олгогдсон (анх мөр {first_line})"))
     return found
 
 
@@ -100,7 +111,7 @@ def check_completeness(rows):
                 found.append((n, f"C1 {f} утгагүй ({r.get(f, '')!r})"))
         for f in OPTIONAL:
             v = r.get(f, "")
-            if v != "" and is_placeholder(v):
+            if v not in ("", None) and is_placeholder(v):
                 found.append((n, f"C2 {f} орлуулагч утга ({v!r})"))
     return found
 
@@ -110,23 +121,27 @@ def check_validity(rows):
     """Формат/төрөл/муж. Утга байгаа үед л шалгана."""
     found = []
     for n, r in rows:
-        if present(r, "staff_id") and not re.fullmatch(r"S\d{5}", r["staff_id"]):
+        if present(r, "staff_id") and not re.fullmatch(r"S[0-9]{5}", r["staff_id"]):
             found.append((n, f"V1 staff_id формат ({r['staff_id']!r})"))
         for f in ("lastname", "firstname"):
-            v = r[f].strip()
-            # Латин үсэг, зай нь Consistency-д (CS1, CS2) тоологдоно -> энд тооцохгүй
-            if present(r, f) and not LATIN.search(v) and not CYR_NAME.fullmatch(" ".join(v.split())):
-                found.append((n, f"V2 {f} кирилл бус тэмдэгт ({r[f]!r})"))
+            if not present(r, f):
+                continue
+            value = r[f]
+            # Латин үсэг болон зайг CS1, CS2 дангаар нь тоолно.
+            if any(in_script(ch, "LATIN") or ch.isspace() for ch in value):
+                continue
+            if not value.strip("-") or any(ch != "-" and not in_script(ch, "CYRILLIC") for ch in value):
+                found.append((n, f"V2 {f} тэмдэгтийн зөрчил ({value!r})"))
         if present(r, "email"):
-            e = r["email"]
-            parts = [p for p in EMAIL_SEP.split(e.strip()) if p]
-            if len(parts) > 1:
-                found.append((n, f"V3 нэг нүдэнд олон email ({e!r})"))
-            elif not EMAIL.fullmatch(e.strip()):
-                found.append((n, f"V4 email формат ({e!r})"))
-        if present(r, "ext_phone") and r["ext_phone"] != "" and not re.fullmatch(r"\d{4}", r["ext_phone"]):
+            email = r["email"]
+            parts = EMAIL_SEP.split(email)
+            if sum("@" in part for part in parts) > 1:
+                found.append((n, f"V3 нэг нүдэнд олон email ({email!r})"))
+            elif not EMAIL.fullmatch(email):
+                found.append((n, f"V4 email формат ({email!r})"))
+        if present(r, "ext_phone") and not re.fullmatch(r"[0-9]{4}", r["ext_phone"]):
             found.append((n, f"V5 ext_phone 4 орон биш ({r['ext_phone']!r})"))
-        if present(r, "room") and r["room"] != "" and not re.fullmatch(r"\d{3}[а-яёөү]?", r["room"]):
+        if present(r, "room") and not valid_room(r["room"]):
             found.append((n, f"V6 room формат ({r['room']!r})"))
         if present(r, "hire_date"):
             d = parse_date(r["hire_date"])
@@ -146,12 +161,12 @@ def check_consistency(rows):
     found = []
     for n, r in rows:
         for f in ("lastname", "firstname"):
-            v = r[f]
             if not present(r, f):
                 continue
-            if LATIN.search(v):
+            v = r[f]
+            if any(in_script(ch, "LATIN") for ch in v):
                 found.append((n, f"CS1 {f}-д латин үсэг ({v!r})"))
-            if v != v.strip() or "  " in v:
+            if any(ch.isspace() for ch in v):
                 found.append((n, f"CS2 {f}-д илүү зай ({v!r})"))
         if present(r, "education") and r["education"] not in EDUCATION:
             found.append((n, f"CS3 education жагсаалтаас гадуур ({r['education']!r})"))
@@ -165,9 +180,9 @@ def check_accuracy(rows, units):
     """A1 unit_id лавлахад алга. A2 unit_name лавлахын нэртэй яг таарахгүй."""
     found = []
     for n, r in rows:
-        uid = r["unit_id"]
         if not present(r, "unit_id"):
             continue
+        uid = r["unit_id"]
         if uid not in units:
             found.append((n, f"A1 unit_id лавлахад алга ({uid!r})"))
         elif present(r, "unit_name") and r["unit_name"] != units[uid]:
@@ -180,7 +195,7 @@ def check_timeliness(rows):
     """T1: updated_at < 2024-09-01 (2 жилээс илүү шинэчлэгдээгүй)."""
     found = []
     for n, r in rows:
-        d = parse_date(r.get("updated_at", ""))
+        d = parse_date(r.get("updated_at"))
         if d is not None and d < STALE_BEFORE:
             found.append((n, f"T1 хуучирсан бичлэг (updated_at={r['updated_at']})"))
     return found
@@ -215,7 +230,8 @@ def run(staff_path, units_path):
     print(f"{'Хэмжүүр':<14}{'Зөрчилтэй мөр':>15}{'Оноо':>9}")
     for dim, _ in DIMENSIONS:
         b = summary[dim]
-        print(f"{dim:<14}{b:>15}{100 * (total - b) / total:>8.1f}%")
+        score = f"{100 * (total - b) / total:.1f}%" if total else "—"
+        print(f"{dim:<14}{b:>15}{score:>9}")
     print(f"\nk-anonymity (unit_id, job_title, education): ганц таарах (k=1) мөр — {len(k_anonymity(rows))}")
     return summary
 

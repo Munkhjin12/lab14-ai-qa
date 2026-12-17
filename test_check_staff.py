@@ -39,7 +39,6 @@ def test_u1_clean_rows_have_no_duplicates():
     assert check_uniqueness(rows) == []
 
 
-
 def codes(found):
     return [why.split()[0] for _, why in found]
 
@@ -47,7 +46,7 @@ def codes(found):
 # ---------------------------------------------------------------- Uniqueness (U2)
 def test_u2_same_id_different_person_is_found():
     rows = rows_of(row(), row(lastname="Дорж", firstname="Сараа", email="saraa.d@example.edu"))
-    assert check_uniqueness(rows) == [(3, "U2 S10001 өөр хүнд давхар олгогдсон")]
+    assert check_uniqueness(rows) == [(3, "U2 S10001 өөр хүнд давхар олгогдсон (анх мөр 2)")]
 
 
 def test_u2_exact_duplicate_is_only_u1_not_u2():
@@ -249,3 +248,27 @@ def test_k_anonymity_accepts_alternative_fields_and_preserves_line_numbers():
     assert k_anonymity(data, qi=("unit_id",)) == [5]
     assert k_anonymity(data) == [5, 10, 19]
     assert k_anonymity([]) == []
+
+
+def test_field_order_does_not_define_a_new_person():
+    assert codes(check_uniqueness(rows_of(row(), dict(reversed(row().items()))))) == ["U1"]
+
+
+def test_nonadjacent_id_conflict_reports_first_occurrence():
+    data = rows_of(row(), row(staff_id="S10002"), row(lastname="Очир"))
+    assert check_uniqueness(data) == [(4, "U2 S10001 өөр хүнд давхар олгогдсон (анх мөр 2)")]
+
+
+def test_cyrillic_letters_outside_russian_alphabet_are_allowed():
+    data = rows_of(row(firstname="Өлзий", lastname="Үүр", room="301ү"),
+                   row(firstname="Іван", room="302і"))
+    assert check_consistency(data) == []
+    assert check_validity(data) == []
+
+
+def test_missing_reference_and_bad_dates_only_count_once():
+    data = rows_of(row(unit_id="-", updated_at="0"), row(unit_name="", hire_date=" "))
+    assert codes(check_completeness(data)) == ["C1"] * 4
+    assert check_accuracy(data, UNITS) == []
+    assert check_validity(data) == []
+    assert check_timeliness(data) == []

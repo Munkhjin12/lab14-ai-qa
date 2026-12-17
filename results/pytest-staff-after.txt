@@ -1,0 +1,53 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /Users/munkhjin/Documents/Codex/2026-12-17/f/work/py312/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/munkhjin/Documents/Codex/2026-12-17/f/outputs/lab14-ai-qa
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1
+collecting ... collected 43 items
+
+test_check_staff.py::test_u1_exact_duplicate_is_found PASSED             [  2%]
+test_check_staff.py::test_u1_clean_rows_have_no_duplicates PASSED        [  4%]
+test_check_staff.py::test_u2_same_id_different_person_is_found PASSED    [  6%]
+test_check_staff.py::test_u2_exact_duplicate_is_only_u1_not_u2 PASSED    [  9%]
+test_check_staff.py::test_u2_different_ids_same_name_is_clean PASSED     [ 11%]
+test_check_staff.py::test_c1_empty_required_email_is_found PASSED        [ 13%]
+test_check_staff.py::test_c2_placeholders_in_optional_fields_are_found PASSED [ 16%]
+test_check_staff.py::test_completeness_clean_row_and_empty_optional_are_not_flagged PASSED [ 18%]
+test_check_staff.py::test_is_placeholder_does_not_flag_real_values PASSED [ 20%]
+test_check_staff.py::test_validity_bad_email_formats_are_found PASSED    [ 23%]
+test_check_staff.py::test_validity_multiple_emails_in_cell_is_found PASSED [ 25%]
+test_check_staff.py::test_validity_dates_are_found PASSED                [ 27%]
+test_check_staff.py::test_validity_phone_room_id_are_found PASSED        [ 30%]
+test_check_staff.py::test_validity_clean_values_and_boundaries_pass PASSED [ 32%]
+test_check_staff.py::test_validity_skips_placeholders_no_double_count PASSED [ 34%]
+test_check_staff.py::test_cs1_latin_lookalike_letters_in_name_are_found PASSED [ 37%]
+test_check_staff.py::test_cs2_extra_spaces_in_name_are_found PASSED      [ 39%]
+test_check_staff.py::test_cs3_education_variants_are_found PASSED        [ 41%]
+test_check_staff.py::test_consistency_clean_rows_including_hyphen_name_pass PASSED [ 44%]
+test_check_staff.py::test_cs4_unknown_job_title_is_found PASSED          [ 46%]
+test_check_staff.py::test_a2_unit_name_mismatch_is_found PASSED          [ 48%]
+test_check_staff.py::test_a1_unknown_unit_id_is_found PASSED             [ 51%]
+test_check_staff.py::test_accuracy_matching_reference_is_clean PASSED    [ 53%]
+test_check_staff.py::test_t1_stale_record_is_found PASSED                [ 55%]
+test_check_staff.py::test_t1_boundary_2024_09_01_is_not_stale PASSED     [ 58%]
+test_check_staff.py::test_t1_bad_date_is_validity_not_timeliness PASSED  [ 60%]
+test_check_staff.py::test_k_anonymity_unique_combo_is_found PASSED       [ 62%]
+test_check_staff.py::test_k_anonymity_all_shared_combos_is_empty PASSED  [ 65%]
+test_check_staff.py::test_name_spaces_are_consistency_only PASSED        [ 67%]
+test_check_staff.py::test_homoglyphs_are_not_double_counted PASSED       [ 69%]
+test_check_staff.py::test_numbers_in_names_break_format PASSED           [ 72%]
+test_check_staff.py::test_case_and_spacing_of_placeholder PASSED         [ 74%]
+test_check_staff.py::test_one_address_with_spaces_is_not_a_list_of_addresses PASSED [ 76%]
+test_check_staff.py::test_exact_duplicate_of_a_conflict_only_gets_u1 PASSED [ 79%]
+test_check_staff.py::test_missing_id_cannot_establish_an_id_conflict PASSED [ 81%]
+test_check_staff.py::test_dates_require_calendar_validity_and_leading_zero PASSED [ 83%]
+test_check_staff.py::test_room_allows_only_a_lowercase_cyrillic_suffix PASSED [ 86%]
+test_check_staff.py::test_no_extra_rules_on_degree_email_or_chronology PASSED [ 88%]
+test_check_staff.py::test_k_anonymity_accepts_alternative_fields_and_preserves_line_numbers PASSED [ 90%]
+test_check_staff.py::test_field_order_does_not_define_a_new_person PASSED [ 93%]
+test_check_staff.py::test_nonadjacent_id_conflict_reports_first_occurrence PASSED [ 95%]
+test_check_staff.py::test_cyrillic_letters_outside_russian_alphabet_are_allowed PASSED [ 97%]
+test_check_staff.py::test_missing_reference_and_bad_dates_only_count_once PASSED [100%]
+
+============================== 43 passed in 0.04s ==============================
