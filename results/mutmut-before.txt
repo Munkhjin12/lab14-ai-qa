@@ -1,0 +1,41 @@
+⠋ Generating mutants
+    done in 72ms (1 files mutated, 0 ignored, 0 unmodified)
+⠙ Running stats     
+    done
+
+    done
+⠹ Running forced fail test
+    done
+Running mutation testing
+⠸ 5/30  🎉 5 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠼ 14/30  🎉 14 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠴ 23/30  🎉 23 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0⠦ 30/30  🎉 30 🫥 0  ⏰ 0  🤔 0  🙁 0  🔇 0  🧙 0
+79.90 mutations/second
+    validators.x_is_valid_email__mutmut_1: killed
+    validators.x_is_valid_email__mutmut_2: killed
+    validators.x_is_valid_email__mutmut_3: killed
+    validators.x_is_valid_email__mutmut_4: killed
+    validators.x_is_valid_email__mutmut_5: killed
+    validators.x_is_valid_email__mutmut_6: killed
+    validators.x_is_valid_email__mutmut_7: killed
+    validators.x_is_valid_email__mutmut_8: killed
+    validators.x_is_valid_email__mutmut_9: killed
+    validators.x_is_valid_email__mutmut_10: killed
+    validators.x_is_valid_email__mutmut_11: killed
+    validators.x_is_valid_email__mutmut_12: killed
+    validators.x_is_valid_email__mutmut_13: killed
+    validators.x_is_valid_email__mutmut_14: killed
+    validators.x_is_valid_email__mutmut_15: killed
+    validators.x_is_valid_email__mutmut_16: killed
+    validators.x_is_valid_email__mutmut_17: killed
+    validators.x_password_strength__mutmut_1: killed
+    validators.x_password_strength__mutmut_2: killed
+    validators.x_password_strength__mutmut_3: killed
+    validators.x_password_strength__mutmut_4: killed
+    validators.x_password_strength__mutmut_5: killed
+    validators.x_password_strength__mutmut_6: killed
+    validators.x_password_strength__mutmut_7: killed
+    validators.x_password_strength__mutmut_8: killed
+    validators.x_password_strength__mutmut_9: killed
+    validators.x_password_strength__mutmut_10: killed
+    validators.x_password_strength__mutmut_11: killed
+    validators.x_password_strength__mutmut_12: killed
+    validators.x_password_strength__mutmut_13: killed
