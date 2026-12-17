@@ -42,8 +42,9 @@ def test_email_test_com_uppercase_rejected():           # дүрэм 4 (том �
     assert is_valid_email("A@TEST.COM") is False
 
 
-def test_email_domain_starting_with_dot_is_invalid():   # дүрэм 2 (тайлбар)
-    assert is_valid_email("a@.com") is False
+def test_email_domain_starting_with_dot_follows_literal_spec():
+    # Дүрэм 2 домэйны аль хэсэгт цэг байхыг хязгаарлаагүй.
+    assert is_valid_email("a@.com") is True
 
 
 def test_email_similar_domain_is_accepted():            # дүрэм 4-ийн зааг
