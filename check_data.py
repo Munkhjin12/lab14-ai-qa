@@ -15,12 +15,15 @@ from collections import defaultdict
 
 EXPECTED_COLUMNS = ["name", "email", "age", "country", "role"]
 EXPECTED_ROWS = 20
-EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+# Энэ CSV-д хэрэглэсэн энгийн хаягийн хэлбэр.
+LOCAL_PART = r"[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*"
+LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+EMAIL_RE = re.compile(rf"{LOCAL_PART}@(?:{LABEL}\.)+[A-Za-z]{{2,}}")
 
 
 def check(path):
     problems = []
-    with open(path, encoding="utf-8", newline="") as f:
+    with open(path, encoding="utf-8-sig", newline="") as f:
         reader = csv.reader(f)
         header = next(reader, None)
         rows = [(n, r) for n, r in enumerate(reader, start=2)]
@@ -36,8 +39,9 @@ def check(path):
     for n, r in rows:
         if len(r) != len(EXPECTED_COLUMNS):
             problems.append(f"Мөр {n}: {len(r)} багана — {len(EXPECTED_COLUMNS)} байх ёстой")
-            continue
-        rec = dict(zip(EXPECTED_COLUMNS, r))
+        # Мөрийн хэлбэр буруу байсан ч бусад талбарыг шалгана.
+        rec = dict.fromkeys(EXPECTED_COLUMNS, "")
+        rec.update(zip(EXPECTED_COLUMNS, r))
 
         for col, val in rec.items():
             if val.strip() == "":
@@ -51,13 +55,12 @@ def check(path):
 
         age = rec["age"].strip()
         if age:
-            try:
-                a = int(age)
-            except ValueError:
+            if not re.fullmatch(r"-?[0-9]+", age):
                 problems.append(f"Мөр {n}: age={age!r} — бүхэл тоо биш")
             else:
-                if not 0 < a < 120:
-                    problems.append(f"Мөр {n}: age={a} — мужаас гадуур")
+                digits = age.lstrip("-").lstrip("0") or "0"
+                if age.startswith("-") or len(digits) > 3 or not 0 < int(digits) < 120:
+                    problems.append(f"Мөр {n}: age={age} — мужаас гадуур")
 
     for email, lines in emails.items():
         if len(lines) > 1:

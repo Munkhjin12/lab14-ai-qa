@@ -3,7 +3,7 @@
 # tests_ai/-аас "import validators" ажиллахын тулд (үгүй бол ModuleNotFoundError: No module named 'validators')
 pythonpath = ["."]
 addopts = "--import-mode=importlib"
-testpaths = ["tests_ai", "test_check_staff.py"]
+testpaths = ["tests_ai", "test_check_data.py", "test_check_staff.py"]
 
 # Нэмэлт даалгавар (mutmut 3.x): "mutmut run", дараа нь "mutmut results"
 [tool.mutmut]

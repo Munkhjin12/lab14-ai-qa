@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /Users/munkhjin/Documents/Codex/2026-12-17/f/work/py312/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/munkhjin/Documents/Codex/2026-12-17/f/outputs/lab14-ai-qa
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1
+collecting ... collected 22 items
+
+test_check_data.py::test_age_within_bounds[1] PASSED                     [  4%]
+test_check_data.py::test_age_within_bounds[119] PASSED                   [  9%]
+test_check_data.py::test_invalid_age[0] PASSED                           [ 13%]
+test_check_data.py::test_invalid_age[120] PASSED                         [ 18%]
+test_check_data.py::test_invalid_age[-1] PASSED                          [ 22%]
+test_check_data.py::test_invalid_age[3.5] PASSED                         [ 27%]
+test_check_data.py::test_invalid_age[1_0] PASSED                         [ 31%]
+test_check_data.py::test_each_blank_field_is_reported_once[name] PASSED  [ 36%]
+test_check_data.py::test_each_blank_field_is_reported_once[email] PASSED [ 40%]
+test_check_data.py::test_each_blank_field_is_reported_once[age] PASSED   [ 45%]
+test_check_data.py::test_each_blank_field_is_reported_once[country] PASSED [ 50%]
+test_check_data.py::test_each_blank_field_is_reported_once[role] PASSED  [ 54%]
+test_check_data.py::test_invalid_address[u..0@example.org] PASSED        [ 59%]
+test_check_data.py::test_invalid_address[.u0@example.org] PASSED         [ 63%]
+test_check_data.py::test_invalid_address[u0@-example.org] PASSED         [ 68%]
+test_check_data.py::test_invalid_address[u0@example] PASSED              [ 72%]
+test_check_data.py::test_invalid_address[u0@@example.org] PASSED         [ 77%]
+test_check_data.py::test_invalid_address[u0 @example.org] PASSED         [ 81%]
+test_check_data.py::test_case_insensitive_duplicate PASSED               [ 86%]
+test_check_data.py::test_reader_reports_both_shape_and_field_problems PASSED [ 90%]
+test_check_data.py::test_all_intentional_errors_detected PASSED          [ 95%]
+test_check_data.py::test_csv_versions PASSED                             [100%]
+
+============================== 22 passed in 0.03s ==============================

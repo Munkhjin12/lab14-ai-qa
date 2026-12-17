@@ -1,0 +1,124 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /Users/munkhjin/Documents/Codex/2026-12-17/f/work/py312/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/munkhjin/Documents/Codex/2026-12-17/f/outputs/lab14-ai-qa
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1
+collecting ... collected 21 items
+
+test_check_data.py::test_age_within_bounds[1] PASSED                     [  4%]
+test_check_data.py::test_age_within_bounds[119] PASSED                   [  9%]
+test_check_data.py::test_invalid_age[0] PASSED                           [ 14%]
+test_check_data.py::test_invalid_age[120] PASSED                         [ 19%]
+test_check_data.py::test_invalid_age[-1] PASSED                          [ 23%]
+test_check_data.py::test_invalid_age[3.5] PASSED                         [ 28%]
+test_check_data.py::test_invalid_age[1_0] FAILED                         [ 33%]
+test_check_data.py::test_each_blank_field_is_reported_once[name] PASSED  [ 38%]
+test_check_data.py::test_each_blank_field_is_reported_once[email] PASSED [ 42%]
+test_check_data.py::test_each_blank_field_is_reported_once[age] PASSED   [ 47%]
+test_check_data.py::test_each_blank_field_is_reported_once[country] PASSED [ 52%]
+test_check_data.py::test_each_blank_field_is_reported_once[role] PASSED  [ 57%]
+test_check_data.py::test_invalid_address[u..0@example.org] FAILED        [ 61%]
+test_check_data.py::test_invalid_address[.u0@example.org] FAILED         [ 66%]
+test_check_data.py::test_invalid_address[u0@-example.org] FAILED         [ 71%]
+test_check_data.py::test_invalid_address[u0@example] PASSED              [ 76%]
+test_check_data.py::test_invalid_address[u0@@example.org] PASSED         [ 80%]
+test_check_data.py::test_invalid_address[u0 @example.org] PASSED         [ 85%]
+test_check_data.py::test_case_insensitive_duplicate PASSED               [ 90%]
+test_check_data.py::test_reader_reports_both_shape_and_field_problems FAILED [ 95%]
+test_check_data.py::test_all_intentional_errors_detected PASSED          [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_invalid_age[1_0] _____________________________
+
+tmp_path = PosixPath('/private/var/folders/3p/m646p5n90ks9g_230hnvf2ww0000gn/T/pytest-of-munkhjin/pytest-0/test_invalid_age_1_0_0')
+age = '1_0'
+
+    @pytest.mark.parametrize("age", ["0", "120", "-1", "3.5", "1_0"])
+    def test_invalid_age(tmp_path, age):
+        issues = check(sample(tmp_path, age=age))
+>       assert len(issues) == 1 and issues[0].startswith("Мөр 2: age=")
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+test_check_data.py:32: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Мөрийн тоо: 20 (хүлээгдэж буй 20)
+ДҮН: асуудал олдсонгүй
+____________________ test_invalid_address[u..0@example.org] ____________________
+
+tmp_path = PosixPath('/private/var/folders/3p/m646p5n90ks9g_230hnvf2ww0000gn/T/pytest-of-munkhjin/pytest-0/test_invalid_address_u__0_exam0')
+email = 'u..0@example.org'
+
+    @pytest.mark.parametrize("email", ["u..0@example.org", ".u0@example.org", "u0@-example.org",
+                                       "u0@example", "u0@@example.org", "u0 @example.org"])
+    def test_invalid_address(tmp_path, email):
+        issues = check(sample(tmp_path, email=email))
+>       assert len(issues) == 1 and "формат буруу" in issues[0]
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+test_check_data.py:44: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Мөрийн тоо: 20 (хүлээгдэж буй 20)
+ДҮН: асуудал олдсонгүй
+____________________ test_invalid_address[.u0@example.org] _____________________
+
+tmp_path = PosixPath('/private/var/folders/3p/m646p5n90ks9g_230hnvf2ww0000gn/T/pytest-of-munkhjin/pytest-0/test_invalid_address__u0_examp0')
+email = '.u0@example.org'
+
+    @pytest.mark.parametrize("email", ["u..0@example.org", ".u0@example.org", "u0@-example.org",
+                                       "u0@example", "u0@@example.org", "u0 @example.org"])
+    def test_invalid_address(tmp_path, email):
+        issues = check(sample(tmp_path, email=email))
+>       assert len(issues) == 1 and "формат буруу" in issues[0]
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+test_check_data.py:44: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Мөрийн тоо: 20 (хүлээгдэж буй 20)
+ДҮН: асуудал олдсонгүй
+____________________ test_invalid_address[u0@-example.org] _____________________
+
+tmp_path = PosixPath('/private/var/folders/3p/m646p5n90ks9g_230hnvf2ww0000gn/T/pytest-of-munkhjin/pytest-0/test_invalid_address_u0__examp0')
+email = 'u0@-example.org'
+
+    @pytest.mark.parametrize("email", ["u..0@example.org", ".u0@example.org", "u0@-example.org",
+                                       "u0@example", "u0@@example.org", "u0 @example.org"])
+    def test_invalid_address(tmp_path, email):
+        issues = check(sample(tmp_path, email=email))
+>       assert len(issues) == 1 and "формат буруу" in issues[0]
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+test_check_data.py:44: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Мөрийн тоо: 20 (хүлээгдэж буй 20)
+ДҮН: асуудал олдсонгүй
+______________ test_reader_reports_both_shape_and_field_problems _______________
+
+tmp_path = PosixPath('/private/var/folders/3p/m646p5n90ks9g_230hnvf2ww0000gn/T/pytest-of-munkhjin/pytest-0/test_reader_reports_both_shape0')
+
+    def test_reader_reports_both_shape_and_field_problems(tmp_path):
+        path = sample(tmp_path)
+        text = path.read_text().replace("name,email", "user,email", 1)
+        path.write_text(text.replace("30,MN,viewer", "120,MN,viewer,extra", 1))
+        problems = check(path)
+>       assert len(problems) == 3
+E       assert 2 == 3
+E        +  where 2 = len(["Мөр 1: толгой ['user', 'email', 'age', 'country', 'role'] != ['name', 'email', 'age', 'country', 'role']", 'Мөр 2: 6 багана — 5 байх ёстой'])
+
+test_check_data.py:58: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Мөрийн тоо: 20 (хүлээгдэж буй 20)
+Мөр 1: толгой ['user', 'email', 'age', 'country', 'role'] != ['name', 'email', 'age', 'country', 'role']
+Мөр 2: 6 багана — 5 байх ёстой
+ДҮН: 2 асуудал
+=========================== short test summary info ============================
+FAILED test_check_data.py::test_invalid_age[1_0] - assert (0 == 1)
+FAILED test_check_data.py::test_invalid_address[u..0@example.org] - assert (0...
+FAILED test_check_data.py::test_invalid_address[.u0@example.org] - assert (0 ...
+FAILED test_check_data.py::test_invalid_address[u0@-example.org] - assert (0 ...
+FAILED test_check_data.py::test_reader_reports_both_shape_and_field_problems
+========================= 5 failed, 16 passed in 0.07s =========================
